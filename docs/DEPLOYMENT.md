@@ -1,0 +1,10 @@
+# Deployment checklist
+
+Follow [SETUP.md](../SETUP.md) first. No service was published.
+
+1. Provision an authorized staging database, dedicated application user, restricted network access and backups. Test indexes and GridFS. This repository contains no automatic remote data migration.
+2. Run the local test suites. Build the frontend with npm run build and only public VITE configuration in its environment. Serve dist over HTTPS with SPA fallback and no-cache for sw.js. Check the Google sign-in origin and allow GIS resources in the host's CSP. Keep API and site on the same site, for example app.example.com and api.example.com, because cookies use SameSite=Lax.
+3. Run npm run build:server followed by npm start on a Node 24 service, or build the Dockerfile. Set NODE_ENV=production. Inject server secrets at runtime. Terminate HTTPS through one trusted reverse proxy that overwrites forwarded headers. Do not expose the proxy backend directly. Set CLIENT_URL to the exact HTTPS frontend origin. Allow the upload limit and disable buffering for streamed assistant responses.
+4. For processing, provision private Redis and run node server/dist/worker.js in a separate process with the same runtime configuration. Install FFmpeg separately in the worker image for long audio. Provision monitoring and queue failure alerts. Only enable paid services with permission.
+5. Validate /health, genuine Google sign-in, sign-out, account switching, session expiry, browser restarts, deletion and recovery with two isolated test accounts. Test cross-account object requests, AI context, account export and GridFS playback. Confirm that file responses and authentication state never enter the service worker cache.
+6. Validate provider billing limits, multilingual transcription, cancellation, retries, mobile suspension and offline behavior. Add malware scanning and an orphan reconciliation process before accepting untrusted uploads at scale. Review backup retention, deletion races and request limiting across API replicas. Complete a security and accessibility review before production release.

@@ -1,0 +1,334 @@
+.academic {
+  max-width: 1080px;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.academic fieldset {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+}
+.academic section,
+.ac-bar {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: clamp(15px, 3vw, 28px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+.academic section.ac-capture {
+  background: linear-gradient(115deg, var(--lav), var(--paper));
+}
+.academic h2 {
+  font:
+    600 22px "Playfair Display Variable",
+    serif;
+}
+.academic p {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.academic b {
+  color: var(--purple);
+  margin-right: 8px;
+}
+.academic summary {
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.academic button {
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 14px;
+}
+.academic button:not(.primary) {
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.academic :disabled {
+  opacity: 0.7;
+}
+.ac-line,
+.academic .heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.ac-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(205px, 100%), 1fr));
+  gap: 15px;
+  margin: 14px 0;
+}
+.ac-fields label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+}
+.academic input:not([type="checkbox"]),
+.academic select {
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 10px;
+  color: var(--ink);
+}
+.academic input[type="number"] {
+  width: 84px;
+}
+.academic input::file-selector-button {
+  cursor: pointer;
+  background: var(--lav);
+  padding: 8px;
+  border-radius: 8px;
+  margin-right: 10px;
+}
+.academic progress {
+  accent-color: var(--purple);
+  width: 96px;
+  max-width: 100%;
+}
+.ac-entry,
+.academic details {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+.academic .ac-bar {
+  position: sticky;
+  bottom: 12px;
+  display: flex;
+  box-shadow: 0 6px 32px #29134f21;
+  padding: 12px;
+  margin-top: 14px;
+  z-index: 4;
+}
+@media (max-width: 768px) {
+  .academic .ac-bar {
+    bottom: 84px;
+  }
+}
+
+.academic section {
+  width: 100%;
+  margin: 0;
+}
+.academic input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--purple);
+}
+.academic textarea {
+  cursor: text;
+  caret-color: currentColor;
+  scroll-margin-block: 72px 180px;
+  resize: vertical;
+  width: 100%;
+  min-height: 180px;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--paper);
+  border: 1px solid var(--accent);
+  line-height: 1.6;
+  color: var(--ink);
+}
+/* Keep the sticky action row from obscuring the caret on short screens. */
+.academic:has(#academic-syllabus:focus) .ac-bar {
+  position: static;
+}
+.academic textarea::placeholder {
+  color: var(--muted);
+}
+.ac-capture label {
+  min-width: 0;
+  font-weight: 500;
+}
+.ac-capture input[type="file"] {
+  display: block;
+  margin-top: 6px;
+}
+.academic button:disabled {
+  cursor: default;
+}
+
+.ac-review .ac-subject {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: clip;
+}
+.ac-subject > .ac-line:first-child {
+  padding: 9px 16px;
+  background: var(--lav);
+}
+.ac-subject > label {
+  padding: 10px 16px;
+}
+.ac-unit {
+  padding: 6px 16px 6px 26px;
+  border-top: 1px solid var(--line);
+}
+.ac-name {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  gap: 6px;
+}
+.ac-name input {
+  width: 100%;
+}
+.academic .ac-name button:not(.primary) {
+  color: inherit;
+  padding: 6px;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  min-width: 0;
+}
+.academic .ac-name button[aria-expanded] {
+  font-weight: 600;
+}
+.academic .ac-name button[aria-label] {
+  color: var(--purple);
+  flex: none;
+}
+.academic .ac-name button:hover {
+  background: var(--side);
+}
+.ac-name button[aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+.ac-name button[aria-label] svg:not(.scape) {
+  width: 15px;
+  height: 15px;
+}
+.ac-topic {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.ac-topic {
+  margin-left: 30px;
+}
+.ac-topic > div:first-child {
+  flex: 1 1 190px;
+  min-width: 0;
+}
+.ac-status {
+  display: flex;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.academic .ac-status button {
+  font-size: 12px;
+  padding: 6px 9px;
+  min-height: 34px;
+}
+.academic .ac-status button[aria-pressed="true"] {
+  color: var(--ink);
+  background: var(--lav);
+  border-color: var(--purple);
+  font-weight: 650;
+}
+@media (max-width: 600px) {
+  .ac-unit {
+    padding: 6px 10px;
+  }
+  .ac-topic {
+    margin-left: 4px;
+  }
+  .ac-subject > .ac-line:first-child {
+    padding: 8px;
+  }
+  .ac-subject > .ac-line:first-child .ac-name {
+    flex-basis: 100%;
+  }
+  .ac-status {
+    gap: 4px;
+  }
+  .academic .ac-status button {
+    font-size: 11px;
+    padding: 5px;
+  }
+}
+.ac-unit-header {
+  justify-content: space-between;
+}
+.academic .ac-saved-subject {
+  gap: 0;
+  padding-block: 18px;
+}
+.ac-saved-subject h2 {
+  padding-bottom: 10px;
+}
+.ac-unit-status,
+.ac-planned {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: 13px 0;
+}
+.ac-unit-status:last-child {
+  padding-bottom: 0;
+}
+.ac-unit-status strong {
+  flex: 1 1 180px;
+  min-width: 0;
+  font-weight: 550;
+}
+.academic .ac-manual button[aria-pressed="true"] {
+  background: var(--lav);
+  border-color: var(--purple);
+  color: var(--ink);
+  font-weight: 600;
+}
+.ac-plan-form {
+  align-items: flex-end;
+}
+.ac-plan-form label {
+  flex: 1 1 145px;
+  font-size: 13px;
+}
+.academic .ac-plan-form input {
+  height: 42px;
+}
+.academic .ac-plan-form button {
+  min-height: 42px;
+}
+.ac-planned label {
+  flex: 1 1 220px;
+}
+.ac-planned strong {
+  flex: 1;
+  min-width: 0;
+}
+.academic .ac-planned input {
+  margin: 0;
+  flex: none;
+}
+@media (max-width: 600px) {
+  .ac-unit-status .ac-status {
+    display: grid;
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .academic .ac-unit-status button {
+    width: 100%;
+    justify-content: center;
+    font-size: 12px;
+  }
+}
