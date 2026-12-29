@@ -23,10 +23,13 @@ export async function googleVerify(credential: string) {
 }
 const token = () => randomBytes(32).toString("base64url");
 const cookie = production ? "__Host-clarity" : "clarity.sid";
+// onrender.com is a public suffix. Sibling Render services are cross-site.
+const renderClient =
+  production && new URL(origin).hostname.endsWith(".onrender.com");
 const basic = {
   secure: production,
   httpOnly: true,
-  sameSite: "lax" as const,
+  sameSite: renderClient ? ("none" as const) : ("lax" as const),
   path: "/",
 };
 export function owner(res: Response): Owner {
@@ -42,6 +45,17 @@ export function secure(
   app: Express,
   verify: typeof googleVerify = googleVerify,
 ) {
+  app.use("/auth/google", (req, res, next) => {
+    res.locals.authStage = "session_load";
+    res.once("finish", () => {
+      if (res.statusCode >= 400)
+        console.warn("Google sign-in rejected", {
+          status: res.statusCode,
+          stage: res.locals.authStage,
+        });
+    });
+    next();
+  });
   app.use(
     session({
       store: MongoStore.create({
@@ -87,28 +101,38 @@ export function secure(
     });
   });
   app.use((req, res, next) => {
-    if (req.method !== "GET" && req.get("origin") !== origin)
+    if (req.method !== "GET" && req.get("origin") !== origin) {
+      res.locals.authStage = "origin";
       return res.sendStatus(403);
+    }
     if (req.path !== "/auth/google" && !req.session.userId)
       return res.sendStatus(401);
-    if (!req.session.csrf || req.get("X-CSRF-Token") !== req.session.csrf)
+    if (!req.session.csrf || req.get("X-CSRF-Token") !== req.session.csrf) {
+      res.locals.authStage = req.session.csrf ? "csrf" : "missing_session";
+      if (req.path === "/auth/google" && !req.session.csrf)
+        return res.status(403).json({ error: "missing_session" });
       return res.sendStatus(403);
+    }
     next();
   });
   app.post("/auth/google", async (req, res) => {
+    res.locals.authStage = "credential_format";
     const { credential } = z
       .object({ credential: z.string().min(1).max(12000) })
       .strict()
       .parse(req.body);
     const { nonce, issued } = req.session;
+    res.locals.authStage = "challenge";
     if (!nonce || !issued || Date.now() - issued > 600000 || req.session.userId)
       throw fail(401);
     let claims: (TokenPayload & { nonce?: string }) | undefined;
+    res.locals.authStage = "google_verification";
     try {
       claims = await verify(credential);
     } catch {
       throw fail(401);
     }
+    res.locals.authStage = "claims";
     if (
       !claims ||
       claims.nonce !== nonce ||
@@ -122,6 +146,7 @@ export function secure(
       !(claims.exp > Date.now() / 1000)
     )
       throw fail(401);
+    res.locals.authStage = "nonce_consumption";
     const consumed = await mongoose.connection
       .db!.collection<{ _id: string; session: { nonce?: string } }>("sessions")
       .findOneAndUpdate(
@@ -132,6 +157,7 @@ export function secure(
         { $unset: { "session.nonce": "" } },
       );
     if (!consumed) throw fail(401);
+    res.locals.authStage = "account";
     const user = await User.findOneAndUpdate(
       { googleSubject: claims.sub },
       {
@@ -158,6 +184,7 @@ export function secure(
           ),
       ),
     );
+    res.locals.authStage = "session_rotation";
     await new Promise<void>((ok, no) =>
       req.session.regenerate((err) => (err ? no(err) : ok())),
     );

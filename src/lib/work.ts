@@ -102,6 +102,11 @@ export async function signIn(credential: string, csrf: string) {
     body: JSON.stringify({ credential }),
     signal: AbortSignal.timeout(30000),
   });
+  if (r.status === 403) {
+    const body = await r.json().catch(() => null);
+    if (body?.error === "missing_session")
+      throw Error("Your sign-in session is missing. Check whether your browser blocked cookies for Clarity, then refresh and try again.");
+  }
   if (!r.ok) throw Error("Google sign-in failed. Refresh and try again.");
   channel?.postMessage("refresh");
 }
