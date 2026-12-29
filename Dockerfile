@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY server/src ./server/src
+COPY src/lib/academic.ts ./src/lib/academic.ts
 RUN npm run build:server
 
 FROM node:24-bookworm-slim
